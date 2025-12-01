@@ -1,0 +1,33 @@
+services:
+  birefnet-cpu:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "9001:9001"
+    environment:
+      - DEVICE=cpu
+      - MAX_IMAGE_SIZE=10485760
+      - MODEL_NAME=ZhengPeng7/BiRefNet
+    restart: unless-stopped
+
+  birefnet-gpu:
+    build:
+      context: .
+      dockerfile: Dockerfile.gpu
+    ports:
+      - "9001:9001"
+    environment:
+      - DEVICE=cuda
+      - MAX_IMAGE_SIZE=10485760
+      - MODEL_NAME=ZhengPeng7/BiRefNet
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    restart: unless-stopped
+    profiles:
+      - gpu
